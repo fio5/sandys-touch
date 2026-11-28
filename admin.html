@@ -19,15 +19,15 @@ button{font:inherit;font-weight:700;border:0;border-radius:50px;padding:10px 18p
 <div class="bar"><button id="pv">👁️ معاينة</button><button id="pub" style="background:#16a34a">🚀 حفظ ونشر</button><button id="dl">⬇️ data.js</button><button id="cp">📋 نسخ</button><button class="s" id="rs">↺ أصل</button></div>
 </div>
 <div id="pw" style="display:none;position:fixed;inset:0;z-index:99;background:#fff"><button id="pc" style="position:fixed;top:10px;left:10px;z-index:100;box-shadow:0 2px 8px #0004">✕ إغلاق المعاينة</button><iframe id="pf" style="width:100%;height:100%;border:0"></iframe></div>
-<div id="lock" style="display:none;position:fixed;inset:0;z-index:200;background:#fbeef5;align-items:center;justify-content:center;padding:20px"><div style="background:#fff;border-radius:16px;padding:24px;max-width:320px;width:100%;display:grid;gap:12px;text-align:center"><h2 style="margin:0;color:#d6309a">🔒 لوحة التحكم</h2><input id="lockin" type="password" placeholder="الباسكود" style="text-align:center"><button id="lockgo">دخول</button><div id="lockerr" style="color:#c00;font-size:13px"></div><button id="lockreset" style="background:none;color:#888;font-size:12px;text-decoration:underline;padding:4px">نسيت الباسكود؟ امسحه (وهيتمسح التوكن كمان)</button></div></div>
+<div id="lock" style="display:none;position:fixed;inset:0;z-index:200;background:#fbeef5;align-items:center;justify-content:center;padding:20px"><div style="background:#fff;border-radius:16px;padding:24px;max-width:320px;width:100%;display:grid;gap:12px;text-align:center"><h2 style="margin:0;color:#d6309a">🔒 لوحة التحكم - ساندي تاتش</h2><input id="lockin" type="password" placeholder="كلمة السر" style="text-align:center"><button id="lockgo">دخول</button><div id="lockerr" style="color:#c00;font-size:13px"></div><div style="font-size:12px;color:#888">لو نسيت كلمة السر قول للي ظبطلك الموقع.</div></div></div>
 <script>document.write('<script src="data.js?t='+Date.now()+'"><\/script>')</script>
 <script>
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
-let D=JSON.parse(ls.get('shop_draft')||'null')||JSON.parse(JSON.stringify(window.SHOP));
+let D=JSON.parse(JSON.stringify(window.SHOP)),DIRTY=false;
 const $=s=>document.querySelector(s);
-D.texts=Object.assign({},window.SHOP.texts,D.texts||{});D.about=D.about||JSON.parse(JSON.stringify(window.SHOP.about||{show:false,title:'',text:''}));D.why=D.why||[];D.reviews=D.reviews||[];D.occasions=D.occasions||[];
-if(!D.settings.ordersUrl&&window.SHOP.settings.ordersUrl)D.settings.ordersUrl=window.SHOP.settings.ordersUrl;
-const save=()=>ls.set('shop_draft',JSON.stringify(D));
+function norm(){D.settings=D.settings||{};D.texts=Object.assign({},window.SHOP.texts,D.texts||{});D.about=D.about||JSON.parse(JSON.stringify(window.SHOP.about||{show:false,title:'',text:''}));D.why=D.why||[];D.reviews=D.reviews||[];D.occasions=D.occasions||[];D.products=D.products||[];D.categories=D.categories||[];D.banner=D.banner||{};D.theme=D.theme||{};D.settings.ordersUrl=window.SHOP.settings.ordersUrl}
+norm();
+const save=()=>{DIRTY=true;const b=document.getElementById('pub');if(b&&!b.dataset.d){b.dataset.d=1;b.textContent='🚀 حفظ ونشر (فيه تعديلات)'}};
 const eh2=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const esc=s=>String(s??'').replace(/"/g,'&quot;');
 function f(label,path,type='text'){return `<label>${label}<input type="${type}" value="${esc(path.split('.').reduce((o,k)=>o[k],D))}" data-k="${path}" data-t="${type}"></label>`}
@@ -41,12 +41,7 @@ $('#app').innerHTML=`
 ${f('رقم الواتساب (بالكود: 2010xxxxxxxx)','settings.whatsapp')}${f('يوزر التليجرام (من غير @)','settings.telegram')}
 <div class="g2">${f('العملة','settings.currency')}${f('المدينة','settings.city')}${f('سعر التوصيل','settings.deliveryFee','number')}${f('توصيل مجاني من (0 = مفيش)','settings.freeDeliveryFrom','number')}</div><div class="g2">${f('نسبة العربون %','settings.depositPct','number')}</div><div class="g2">${f('رقم إنستا باي','settings.payInstapay')}${f('رقم فودافون كاش','settings.payVodafone')}</div>${f('ملاحظة الدفع للعميل','settings.payNote')}${f('رابط واتساب (سوشيال)','settings.socialWhatsapp')}${f('رابط انستجرام','settings.socialInstagram')}${f('رابط فيسبوك','settings.socialFacebook')}${f('ملاحظة التوصيل','settings.deliveryNote')}
 <label>اللوجو<input type="file" accept="image/*" id="logo"></label>${S.logo?`<img src="${S.logo}" style="height:50px">`:''}</div></details>
-<details><summary>🔗 الربط بالموقع (حفظ ونشر)</summary><div class="b">
-<div class="guide" style="font-size:13px">ده بيخليك تحفظ التعديلات على الموقع مباشرة. اللي بتلصقه هنا بيتحفظ على موبايلك بس.</div>
-<div class="g2"><label>اسم حسابك في GitHub<input data-gh="owner" value="${esc(GH.owner)}" dir="ltr"></label><label>اسم المشروع (repo)<input data-gh="repo" value="${esc(GH.repo)}" dir="ltr"></label></div>
-<label>التوكن (Token) - سرّي، متبعتوش لحد<input type="password" data-gh="token" value="${esc(GH.token)}" dir="ltr" autocomplete="new-password"></label>
-<label>باسكود لحماية اللوحة على الموبايل ده (اختياري)<input type="password" id="newpass" placeholder="اكتب باسكود جديد" autocomplete="off"></label>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="s" id="savegh">حفظ الإعدادات</button><button class="s" id="testgh">اختبار الاتصال</button><button class="d" id="forget">مسح التوكن من الموبايل</button></div><div id="ghmsg" style="font-size:14px;font-weight:700"></div></div></details>
+<details><summary>🔐 الحساب</summary><div class="b"><div class="guide" style="font-size:13px">أنت داخل بكلمة السر. التعديلات بتتحفظ على الموقع مباشرة لما تدوس «حفظ ونشر». مفيش حاجة تانية محتاج تضبطها.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="s" id="logout">تسجيل خروج من الموبايل ده</button></div></div></details>
 <details><summary>✏️ نصوص الصفحة</summary><div class="b"><div class="guide" style="font-size:13px">كل الكلام اللي في الصفحة تقدر تغيّره من هنا.</div>${f('اسم المحل','settings.name')}${f('رابط: العروض','texts.navOffers')}${f('رابط: المناسبات','texts.navOcc')}${f('رابط: المنتجات','texts.navShop')}${f('رابط: ليه إحنا','texts.navWhy')}${f('رابط: آراء العملاء','texts.navReviews')}${f('زرار الطلب','texts.cta')}${f('زرار الهيرو التاني','texts.btn2')}${f('عنوان العروض','texts.offersTitle')}${f('جملة العروض','texts.offersSub')}${f('عنوان المناسبات','texts.occTitle')}${f('جملة المناسبات','texts.occSub')}${f('عنوان المنتجات','texts.shopTitle')}${f('جملة المنتجات','texts.shopSub')}${f('عنوان "ليه تختارنا"','texts.whyTitle')}${f('عنوان الآراء','texts.reviewsTitle')}${f('شريط المزايا 1','texts.strip1')}${f('شريط المزايا 2','texts.strip2')}${f('شريط المزايا 3','texts.strip3')}${f('شريط المزايا 4','texts.strip4')}${f('ملاحظة تحت الصفحة (سيبها فاضية لو مش عايزها)','texts.footerNote')}</div></details>
 <details><summary>ℹ️ عن المحل</summary><div class="b"><label><span><input type="checkbox" style="width:auto" data-k="about.show" data-t="check" ${(D.about||{}).show?'checked':''}> إظهار قسم "عن المحل"</span></label>${f('العنوان','about.title')}<label>الكلام<textarea rows="5" data-k="about.text" data-t="text">${eh2((D.about||{}).text)}</textarea></label></div></details>
 <details><summary>⭐ ليه تختارنا (المزايا)</summary><div class="b">${(D.why||[]).map((w,i)=>`<div class="card2">${f('العنوان','why.'+i+'.t')}${f('الوصف','why.'+i+'.d')}<button class="d" data-dw="${i}">🗑️ حذف</button></div>`).join('')}<button class="s" id="addwhy">➕ إضافة ميزة</button></div></details>
@@ -87,46 +82,52 @@ document.addEventListener('click',e=>{const d=e.target.dataset;
  if(e.target.id=='addocc'){D.occasions.push({name:'مناسبة جديدة',image:'',category:D.categories[0]});save();render()}
  if(d.do!==undefined&&confirm('تحذف المناسبة؟')){D.occasions.splice(d.do,1);save();render()}
  if(e.target.id=='addarea'){(D.settings.areas=D.settings.areas||[]).push({name:'منطقة جديدة',fee:50});save();render()}
- if(e.target.id=='pv'){save();if(window.STORE_TPL){const h=window.STORE_TPL.replace('/*DATA*/','window.SHOP='+JSON.stringify(D).replace(/</g,'\\u003c')+';');$('#pf').srcdoc=h;$('#pw').style.display='block'}else window.open('index.html?preview=1')}
+ if(e.target.id=='pv'){ls.set('shop_draft',JSON.stringify(D));if(window.STORE_TPL){const h=window.STORE_TPL.replace('/*DATA*/','window.SHOP='+JSON.stringify(D).replace(/</g,'\\u003c')+';');$('#pf').srcdoc=h;$('#pw').style.display='block'}else window.open('index.html?preview=1')}
  if(e.target.id=='pc')$('#pw').style.display='none'
  if(e.target.id=='cp'){const t=$('#code');t.value=out();t.style.display='block';t.select();try{document.execCommand('copy');alert('تم نسخ الكود. الصقه في ملف data.js على GitHub')}catch(x){}}
  if(e.target.id=='rs'&&confirm('هترجع كل حاجة للنسخة الأصلية؟')){ls.del('shop_draft');D=JSON.parse(JSON.stringify(window.SHOP));render()}
  if(e.target.id=='dl'){const b=new Blob([out()],{type:'text/javascript'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='data.js';document.body.appendChild(a);a.click();$('#code').value=out();$('#code').style.display='block'}});
 
 /* ===== الربط بالموقع ===== */
-const GH=(function(){try{return JSON.parse(ls.get('gh_cfg')||'{}')}catch(e){return{}}})();GH.branch=GH.branch||'main';
-const sha256=async s=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'p'+s.split('').reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7)}};
-(async function(){const h=ls.get('gh_pass');if(!h)return;const L=document.getElementById('lock');L.style.display='flex';
- const go=async()=>{if(await sha256(document.getElementById('lockin').value.trim())===h){L.style.display='none'}else document.getElementById('lockerr').textContent='الباسكود غلط'};
- document.getElementById('lockreset').onclick=()=>{if(confirm('هيتمسح الباسكود والتوكن من الموبايل ده. تكمل؟')){try{localStorage.removeItem('gh_pass');localStorage.removeItem('gh_cfg')}catch(e){}L.style.display='none'}};document.getElementById('lockgo').onclick=go;document.getElementById('lockin').onkeydown=e=>{if(e.key==='Enter')go()}})();
-const msg=(t,ok)=>{const e=document.getElementById('ghmsg');if(e){e.textContent=t;e.style.color=ok?'#16a34a':'#c00'}else alert(t)};
-document.addEventListener('input',e=>{const k=e.target.dataset.gh;if(k){GH[k]=e.target.value.trim()}});
-const api=(path,opt={})=>fetch('https://api.github.com/repos/'+GH.owner+'/'+GH.repo+'/contents/'+path+(opt.method==='PUT'?'':'?ref='+encodeURIComponent(GH.branch)),Object.assign({headers:{'Authorization':'Bearer '+GH.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'}},opt));
-function errText(r){if(r.status===401)return 'التوكن غلط أو انتهت صلاحيته. اعمل توكن جديد.';if(r.status===403)return 'التوكن مالوش صلاحية الكتابة (Contents: Read and write) أو في حد أقصى للطلبات.';if(r.status===404)return 'مش لاقي المشروع. راجع اسم الحساب واسم المشروع، وإن التوكن مسموح له بالمشروع ده.';if(r.status===409||r.status===422)return 'حصل تعارض في الحفظ. جرّب تاني.';return 'حصل خطأ ('+r.status+'). جرّب تاني.'}
-async function sha(path){const r=await api(path);if(r.status===404)return null;if(!r.ok)throw r;return (await r.json()).sha}
-async function put(path,b64,note){for(let i=0;i<2;i++){const s=await sha(path);const r=await api(path,{method:'PUT',body:JSON.stringify(Object.assign({message:note,content:b64,branch:GH.branch},s?{sha:s}:{}))});if(r.ok)return;if(r.status!==409&&r.status!==422)throw r}throw {status:409}}
-const b64utf=s=>btoa(unescape(encodeURIComponent(s)));
-function needCfg(){if(!GH.owner||!GH.repo||!GH.token){msg('اكتب اسم الحساب واسم المشروع والتوكن الأول (من قسم الربط بالموقع).');return true}return false}
+const msg=t=>alert(t);
+const KEY=()=>ls.get('ord_key')||'';
+const AU=()=>String(window.SHOP.settings.ordersUrl||'').trim();
+async function apost(body){const r=await fetch(AU(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({kind:'admin',key:KEY()},body))});return r.json()}
+async function loadLive(){try{const j=await (await fetch(AU()+'?action=config&_='+Date.now())).json();if(j&&j.config){D=j.config;norm()}else{D=JSON.parse(JSON.stringify(window.SHOP));norm()}DIRTY=false;return true}catch(e){return false}}
+async function tryKey(k){ls.set('ord_key',k);try{const j=await apost({action:'check'});if(j&&j.ok)return true}catch(e){return null}ls.del('ord_key');return false}
+(async function(){const L=document.getElementById('lock'),err=document.getElementById('lockerr'),inp=document.getElementById('lockin'),go=document.getElementById('lockgo');
+ const enter=async()=>{err.textContent='';const ok=await loadLive();if(!ok){err.textContent='مفيش اتصال بالنت. جرّب تاني.';return false}L.style.display='none';render();ordLoad();rvLoad();return true};
+ L.style.display='flex';
+ if(KEY()){const r=await tryKey(KEY());if(r===true){await enter();return}if(r===null)err.textContent='مفيش اتصال بالنت.'}
+ const submit=async()=>{const k=inp.value.trim();if(!k)return;go.disabled=true;err.textContent='';const r=await tryKey(k);go.disabled=false;if(r===true){inp.value='';await enter()}else err.textContent=r===null?'مفيش اتصال بالنت.':'كلمة السر غلط'};
+ go.onclick=submit;inp.onkeydown=e=>{if(e.key==='Enter')submit()}})();
+const SIZE=o=>JSON.stringify(o).length;
 async function publish(){
- if(window.STANDALONE){alert('زرار النشر بيشتغل من لوحة التحكم اللي على الموقع نفسه (بعد ما الموقع يتنشر). هنا ممكن تجرّب التعديل والمعاينة بس.');return}
- if(needCfg())return;const btn=document.getElementById('pub');btn.disabled=true;const old=btn.textContent;
+ if(window.STANDALONE){alert('زرار النشر بيشتغل من لوحة التحكم اللي على الموقع نفسه.');return}
+ const btn=document.getElementById('pub');btn.disabled=true;const old=btn.textContent;
  try{
-  const C=JSON.parse(JSON.stringify(D));let n=0;const up=[];
-  const mv=(obj,key,name)=>{const v=obj[key];if(typeof v==='string'&&v.startsWith('data:')){const ext=v.startsWith('data:image/png')?'png':'jpg',p='img/'+name+'-'+Date.now().toString(36)+(n++)+'.'+ext;up.push([p,v.split(',')[1]]);obj[key]=p}};
-  C.products.forEach(p=>mv(p,'image','p'+p.id));(C.occasions||[]).forEach((o,i)=>mv(o,'image','occ'+i));mv(C.settings,'logo','logo');mv(C.settings,'logoWhite','logow');mv(C.banner,'image','cover');
-  for(let i=0;i<up.length;i++){btn.textContent='رفع الصور '+(i+1)+'/'+up.length+'...';await put(up[i][0],up[i][1],'Add image')}
+  const C=JSON.parse(JSON.stringify(D));const items=[];
+  const mv=(obj,key)=>{if(obj&&typeof obj[key]==='string'&&obj[key].startsWith('data:'))items.push([obj,key])};
+  C.products.forEach(p=>mv(p,'image'));(C.occasions||[]).forEach(o=>mv(o,'image'));mv(C.settings,'logo');mv(C.settings,'logoWhite');mv(C.banner,'image');
+  let noUp=false;
+  for(let i=0;i<items.length;i++){btn.textContent='رفع الصور '+(i+1)+'/'+items.length+'...';
+   const [obj,key]=items[i],v=obj[key],mime=v.slice(5,v.indexOf(';'));
+   if(!noUp){let j=null;try{j=await apost({action:'upload',mime:mime,data:v.split(',')[1]})}catch(e){}
+    if(j&&j.ok&&j.url){obj[key]=j.url}else if(j&&j.error==='unauthorized'){throw {auth:1}}else noUp=true}}
+  if(SIZE(C)>380000){alert('الصور كبيرة على الحفظ. الرفع المباشر للصور لسه مش متفعّل. قلل عدد الصور الجديدة أو صغّرها.');btn.disabled=false;btn.textContent=old;return}
   btn.textContent='حفظ البيانات...';
-  await put('data.js',b64utf('window.SHOP = '+JSON.stringify(C,null,1)+';'),'Update shop data');
-  D=C;save();ls.del('shop_draft');render();
-  alert('تم الحفظ ✅ التغييرات هتظهر على الموقع بعد حوالي دقيقة. لو ما ظهرتش اعمل تحديث للصفحة.');
- }catch(r){alert(r&&r.status?errText(r):'مفيش اتصال بالنت أو حصل خطأ. جرّب تاني.')}
- btn.disabled=false;btn.textContent=old}
+  const j=await apost({action:'saveconfig',config:JSON.stringify(C)});
+  if(j&&j.error==='unauthorized')throw {auth:1};
+  if(!j||!j.ok)throw {};
+  D=C;DIRTY=false;btn.dataset.d='';render();
+  alert('تم الحفظ ✅ التغييرات ظاهرة على الموقع دلوقتي. لو ما ظهرتش اقفل الصفحة وافتحها تاني.');
+ }catch(r){alert(r&&r.auth?'كلمة السر اتغيرت. اقفل اللوحة وادخل تاني.':'مفيش اتصال بالنت أو حصل خطأ. جرّب تاني.')}
+ btn.disabled=false;if(!DIRTY)btn.textContent='🚀 حفظ ونشر'}
 document.addEventListener('click',async e=>{const id=e.target.id;
  if(id==='pub')publish();
- if(id==='savegh'){ls.set('gh_cfg',JSON.stringify(GH));const p=document.getElementById('newpass').value;if(p.trim())ls.set('gh_pass',await sha256(p.trim()));msg(p?'اتحفظ. الباسكود شغال من المرة الجاية.':'اتحفظ.',true)}
- if(id==='testgh'){if(needCfg())return;msg('بجرب...',true);try{const r=await fetch('https://api.github.com/repos/'+GH.owner+'/'+GH.repo,{headers:{'Authorization':'Bearer '+GH.token}});if(!r.ok)throw r;const j=await r.json();msg(j.permissions&&j.permissions.push?'الاتصال شغال وتقدر تحفظ ✅':'الاتصال شغال بس التوكن مالوش صلاحية الكتابة.',!!(j.permissions&&j.permissions.push))}catch(x){msg(x&&x.status?errText(x):'مفيش اتصال بالنت.')}}
- if(id==='forget'&&confirm('تمسح التوكن من الموبايل ده؟')){ls.del('gh_cfg');GH.token='';GH.owner='';GH.repo='';render()}
+ if(id==='logout'&&confirm('تسجّل خروج من الموبايل ده؟')){ls.del('ord_key');location.reload()}
 });
+window.addEventListener('beforeunload',e=>{if(DIRTY){e.preventDefault();e.returnValue=''}});
 
 /* ===== صندوق الطلبات ===== */
 let ORD=null,ORDMSG='';
@@ -160,5 +161,4 @@ document.addEventListener('click',e=>{const t=e.target;if(t.dataset&&t.dataset.r
 const _render=render;render=function(){_render();ordFill();rvFill()};
 
 const out=()=>'window.SHOP = '+JSON.stringify(D,null,1)+';';
-render();ordLoad();rvLoad();
 </script></body></html>
